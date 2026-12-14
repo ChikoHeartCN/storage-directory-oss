@@ -1,0 +1,23 @@
+# 系统
+.DS_Store
+._*
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 日志与临时文件
+*.log
+/tmp/
+
+# 本地部署数据
+.local-data/
+
+# 依赖（本项目零依赖，仅防御）
+node_modules/
+
+# Python 缓存
+__pycache__/
+*.pyc
