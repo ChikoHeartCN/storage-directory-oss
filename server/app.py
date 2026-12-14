@@ -2,10 +2,11 @@
 """储物目录 · 轻量云端状态后端（Python 标准库，零依赖）
 
 环境变量：
-  DATA_DIR      数据目录，默认 /var/lib/storage-directory
-  PORT          监听端口，默认 8900
+  DATA_DIR      数据目录，默认 ./.local-data
+  PORT          监听端口，默认 8899
   BIND          监听地址，默认 127.0.0.1
   SD_DEV_AUTH   设为 1 时允许 X-Dev-User 头，方便本地开发
+  AUTH_HEADER   身份请求头名，默认 X-Forwarded-User
   MAX_BODY      请求体上限字节数，默认 52428800 (50MB)
   CF_AI_TOKEN   Cloudflare Workers AI 的 API Token（启用 AI 识图）
   CF_ACCOUNT_ID Cloudflare Account ID（启用 AI 识图）
@@ -27,7 +28,7 @@
 
   说明：识图按 本地 → 商汤 → 智谱 → Cloudflare 顺序尝试，取第一个成功的结果。
 
-用户身份取自反向代理注入的 Cf-Access-Authenticated-User-Email 请求头。
+用户身份取自反向代理注入的 AUTH_HEADER 请求头（默认 X-Forwarded-User）。
 部署时必须保证该头只能由你自己的代理写入：后端只监听回环地址，
 且代理层校验通过后才注入此头，否则任何人都能伪造身份读写数据。
 """
@@ -46,11 +47,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 
-DATA_DIR = Path(os.environ.get("DATA_DIR", "/var/lib/storage-directory"))
+DATA_DIR = Path(os.environ.get("DATA_DIR", "./.local-data"))
 USERS_DIR = DATA_DIR / "users"
-PORT = int(os.environ.get("PORT", "8900"))
+PORT = int(os.environ.get("PORT", "8899"))
 BIND = os.environ.get("BIND", "127.0.0.1")
 DEV_AUTH = os.environ.get("SD_DEV_AUTH", "") in ("1", "true", "True")
+AUTH_HEADER = os.environ.get("AUTH_HEADER", "X-Forwarded-User").strip() or "X-Forwarded-User"
 MAX_BODY = int(os.environ.get("MAX_BODY", str(50 * 1024 * 1024)))
 # 静态站点根目录：默认取本文件上一级（项目根），设为 0 或 off 可关闭静态托管
 _static = os.environ.get("WEB_ROOT", str(Path(__file__).resolve().parent.parent))
@@ -959,13 +961,13 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "StorageDirectorySync/1.0"
 
     def log_message(self, fmt, *args):
-        # 不打印请求头，避免 Access 邮箱进入日志
+        # 不打印请求头，避免用户身份进入日志
         pass
 
     def _cors(self):
         if DEV_AUTH:
             self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-User, Cf-Access-Authenticated-User-Email")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-User, " + AUTH_HEADER)
             self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
 
     def _json(self, code, obj):
@@ -979,7 +981,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _email(self):
-        email = (self.headers.get("Cf-Access-Authenticated-User-Email") or "").strip()
+        email = (self.headers.get(AUTH_HEADER) or "").strip()
         if not email and DEV_AUTH:
             email = (self.headers.get("X-Dev-User") or "dev@example.com").strip()
         if not email or "@" not in email:

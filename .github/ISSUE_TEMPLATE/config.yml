@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/ChikoHeartCN/storage-directory-oss/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Question or usage help
+    url: https://github.com/ChikoHeartCN/storage-directory-oss/discussions
+    about: Ask here if you are not sure whether something is a bug.

@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app as _app  # 复用 app.py 的识图兜底链，避免两套逻辑漂移
 
-DATA_DIR = Path(os.environ.get("DATA_DIR", "/var/lib/storage-directory"))
+DATA_DIR = Path(os.environ.get("DATA_DIR", "./.local-data"))
 USERS_DIR = DATA_DIR / "users"
 LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 MARK = "[已识别]"

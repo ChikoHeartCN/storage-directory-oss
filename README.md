@@ -1,8 +1,22 @@
 # Storage Directory
 
+[![CI](https://github.com/ChikoHeartCN/storage-directory-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/ChikoHeartCN/storage-directory-oss/actions/workflows/ci.yml)
+
 A small self-hosted tool for remembering where things are kept — which cabinet, which shelf, which drawer. Open it in a mobile browser, build the directory level by level, and search by name or pinyin when you need to find something.
 
 The frontend is plain HTML/CSS/JS with no build step and no frontend dependencies. The backend is a single-file Python service built on the standard library; it serves the pages, a state sync endpoint, and an optional photo recognition endpoint. Everything works without a vision model — you just don't get photo recognition.
+
+## Status
+
+Maintained by [@ChikoHeartCN](https://github.com/ChikoHeartCN).
+
+- Releases are tagged and documented in [CHANGELOG.md](CHANGELOG.md)
+- Issues are triaged within 7 days; reproducible reports get a label and, if accepted, a milestone
+- Pull requests get a review before merge, including small ones — see [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security reports go through the private advisory form described in [SECURITY.md](SECURITY.md)
+
+Scope is deliberately narrow: one user or one household, self-hosted. There is no hosted
+version and no multi-tenant mode.
 
 ## Requirements
 
@@ -34,6 +48,7 @@ Everything is an environment variable, all with defaults:
 | `BIND` | `0.0.0.0` | Listen address; use `127.0.0.1` for local-only |
 | `DATA_DIR` | `./.local-data` | Data directory; JSON files are stored here |
 | `SD_DEV_AUTH` | empty | Set to `1` to skip login; identity is fixed to `dev@example.com` |
+| `AUTH_HEADER` | `X-Forwarded-User` | Request header the reverse proxy uses to pass the user identity |
 
 ### Photo recognition (optional)
 
@@ -85,6 +100,10 @@ The backend exposes a handful of endpoints, all in `server/app.py`:
 
 ```
 storage-directory-oss/
+├── .github/                CI workflow, issue and PR templates
+├── CONTRIBUTING.md         How to send a change
+├── SECURITY.md             How to report a vulnerability
+├── CHANGELOG.md            Release notes
 ├── index.html              Entry page
 ├── app.js                  Rendering and routing
 ├── style.css               Styles
